@@ -22,7 +22,7 @@ help: ## Show this first-time guide (make help-all lists every target)
 	@echo ""
 	@echo "New here? Five targets:"
 	@echo "  make doctor         Check your tools and environment (changes nothing)"
-	@echo "  make setup          Install the exact locked environment"
+	@echo "  make setup          Install the exact locked environment and enable the pre-push gate"
 	@echo "  make capabilities   See what the package offers"
 	@echo "  make verify         THE GATE: what the build host runs before a merge"
 	@echo "  make docs           Build the documentation site"
@@ -30,13 +30,13 @@ help: ## Show this first-time guide (make help-all lists every target)
 	@echo "Useful next: make test | make lint | make typecheck | make build | make examples | make reference"
 	@echo "Where things go: DIST_DIR (default dist) holds builds and SITE_DIR (default site) the docs; make clean removes both."
 	@echo "Releases: make release-candidate and make release explain the route; releases are not cut from this repository. Run the gate on the Linux build host."
-	@echo "Git hooks: make hooks"
+	@echo "Git hooks: make hooks (make setup runs it): a push runs make verify, and a push to main is refused"
 	@echo "Every target: make help-all"
 
 help-all: ## List every target with its description
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  make %-24s %s\n", $$1, $$2}' $(MAKEFILE_LIST) | sort
 
-setup: sync ## Install the exact locked environment (same as sync)
+setup: sync hooks ## Install the exact locked environment and enable the pre-push gate
 
 # Installs a published release, never this checkout. Rollback is the same target
 # with the previous version.
@@ -147,9 +147,9 @@ dist-check: ## Build the wheel and sdist and check their contents (DIST_DIR)
 build: ## Build the wheel and sdist into DIST_DIR (a local build; publishing is operator-only)
 	$(UV) build --out-dir "$(DIST_DIR)"
 
-hooks: ## Install the repository's git hooks (.githooks) if it defines any; changes only .git config
-	@if [ -d .githooks ]; then git config core.hooksPath .githooks && echo "hooks: core.hooksPath set to .githooks"; \
-	else echo "hooks: this repository defines no git hooks yet (.githooks is absent); nothing installed"; fi
+hooks: ## Enable the committed pre-push gate (.githooks); changes only .git config
+	@if git rev-parse --git-dir >/dev/null 2>&1; then git config core.hooksPath .githooks && echo "hooks: core.hooksPath set to .githooks"; \
+	else echo "hooks: not a git checkout; nothing installed"; fi
 
 release-candidate: ## Not run on a laptop: a candidate is built once on a Linux gate host from an exact commit (vX.Y.Z-rc.N)
 	@echo "release-candidate: refused here. The candidate (wheel and sdist of an exact commit, checksums) is built once on a Linux gate host and uploaded with gh release as a pre-release." >&2

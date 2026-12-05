@@ -60,4 +60,74 @@ def test_a_push_to_main_is_refused_without_running_the_gate(tmp_path: Path, loca
 def test_setup_enables_the_hook() -> None:
     makefile = Path("Makefile").read_text()
     assert "setup: sync hooks " in makefile
-    assert "core.hooksPath .githooks" in makefile
+    assert "sh scripts/install_hooks.sh" in makefile
+
+
+INSTALL = Path("scripts/install_hooks.sh")
+
+
+def _git_env() -> dict[str, str]:
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    return {**env, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+
+
+def _git(cwd: Path, *args: str) -> str:
+    done = subprocess.run(
+        ["git", *args], cwd=cwd, env=_git_env(), text=True, capture_output=True, check=False
+    )
+    return done.stdout.strip()
+
+
+def _install(cwd: Path) -> tuple[int, str]:
+    done = subprocess.run(
+        ["sh", str(INSTALL.resolve())],
+        cwd=cwd,
+        env=_git_env(),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    return done.returncode, done.stdout + done.stderr
+
+
+def _hooks_path(repo: Path) -> str:
+    return _git(repo, "config", "--get", "core.hooksPath")
+
+
+def test_install_enables_the_hook_in_a_fresh_checkout_and_repeats(tmp_path: Path) -> None:
+    _git(tmp_path, "init", "-q")
+    for _ in range(2):
+        code, _output = _install(tmp_path)
+        assert (code, _hooks_path(tmp_path)) == (0, ".githooks")
+
+
+def test_install_keeps_an_existing_hooks_path(tmp_path: Path) -> None:
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "config", "core.hooksPath", "policy-hooks")
+    code, output = _install(tmp_path)
+    assert (code, _hooks_path(tmp_path)) == (0, "policy-hooks")
+    assert "refused" in output
+
+
+def test_install_keeps_hooks_in_the_default_directory(tmp_path: Path) -> None:
+    _git(tmp_path, "init", "-q")
+    hooks = tmp_path / ".git" / "hooks"
+    hooks.mkdir(exist_ok=True)
+    (hooks / "pre-commit").write_text("#!/bin/sh\n")
+    code, output = _install(tmp_path)
+    assert (code, _hooks_path(tmp_path)) == (0, "")
+    assert "refused" in output
+
+
+def test_install_never_configures_an_enclosing_repository(tmp_path: Path) -> None:
+    _git(tmp_path, "init", "-q")
+    unpacked = tmp_path / "unpacked"
+    unpacked.mkdir()
+    code, output = _install(unpacked)
+    assert (code, _hooks_path(tmp_path)) == (0, "")
+    assert "nothing installed" in output
+
+
+def test_install_outside_git_does_nothing(tmp_path: Path) -> None:
+    code, output = _install(tmp_path)
+    assert code == 0 and "nothing installed" in output

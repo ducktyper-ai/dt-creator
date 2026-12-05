@@ -13,4 +13,6 @@ while read -r _local_ref local_sha remote_ref _remote_sha; do
 done
 [ "$verify" = 1 ] || exit 0
 echo "pre-push: running make verify (slow; several minutes or more)" >&2
+# Git exports repository variables to hooks; the gate must not inherit them.
+unset $(git rev-parse --local-env-vars)
 exec make verify

@@ -147,9 +147,8 @@ dist-check: ## Build the wheel and sdist and check their contents (DIST_DIR)
 build: ## Build the wheel and sdist into DIST_DIR (a local build; publishing is operator-only)
 	$(UV) build --out-dir "$(DIST_DIR)"
 
-hooks: ## Enable the committed pre-push gate (.githooks); changes only .git config
-	@if git rev-parse --git-dir >/dev/null 2>&1; then git config core.hooksPath .githooks && echo "hooks: core.hooksPath set to .githooks"; \
-	else echo "hooks: not a git checkout; nothing installed"; fi
+hooks: ## Enable the committed pre-push gate (.githooks) unless other hooks are in use; changes only .git config
+	@sh scripts/install_hooks.sh
 
 release-candidate: ## Not run on a laptop: a candidate is built once on a Linux gate host from an exact commit (vX.Y.Z-rc.N)
 	@echo "release-candidate: refused here. The candidate (wheel and sdist of an exact commit, checksums) is built once on a Linux gate host and uploaded with gh release as a pre-release." >&2

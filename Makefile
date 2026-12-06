@@ -30,7 +30,7 @@ help: ## Show this first-time guide (make help-all lists every target)
 	@echo "Useful next: make test | make lint | make typecheck | make build | make examples | make reference"
 	@echo "Where things go: DIST_DIR (default dist) holds builds and SITE_DIR (default site) the docs; make clean removes both."
 	@echo "Releases: make release-candidate and make release explain the route; releases are not cut from this repository. Run the gate on the Linux build host."
-	@echo "Git hooks: make hooks (make setup runs it): a push runs make verify, and a push to main is refused"
+	@echo "Git hooks: make hooks (make setup runs it): a push of the checked-out commit from a clean tree runs make verify; others, and pushes to main, are refused"
 	@echo "Every target: make help-all"
 
 help-all: ## List every target with its description

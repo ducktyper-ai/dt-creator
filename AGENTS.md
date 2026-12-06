@@ -43,7 +43,8 @@ returns a result with an error code, never a partial effect.
 `make doctor` too. Both are slow (about 4 minutes), so run them once before a pull request, not in
 a loop. `packages/publication-core/` is a private pure ESM package with zero npm dependencies; its Node 24 tests run in `make verify`, and it stays out of the Python distributions. To keep builds out of the checkout, set `DIST_DIR` and `SITE_DIR` (and `TMPDIR`) to a
 scratch directory first. `make setup` also enables a committed pre-push hook (`.githooks/pre-push`)
-that refuses a push to `main` and runs `make verify` before any push that creates or updates a branch.
+that refuses a push to `main` and runs `make verify` before any push that creates or updates a ref.
+Such a push is refused unless every pushed ref is the checked-out commit and the tree is clean.
 If the checkout already uses other hooks, setup leaves them in place and says the gate is not enabled.
 
 ## Never

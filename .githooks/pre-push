@@ -2,17 +2,32 @@
 # One gate: a push runs `make verify`. Enabled by `make setup` or `make hooks` (core.hooksPath).
 # A push to main is refused: work lands through a pull request.
 # A push that only deletes other branches has nothing to verify.
+# make verify reads the working tree, so every pushed ref must be the checked-out commit and the
+# tree must be clean; otherwise a pass would not describe what is pushed.
 zero=0000000000000000000000000000000000000000
-verify=0
+pushed=
 while read -r _local_ref local_sha remote_ref _remote_sha; do
     if [ "$remote_ref" = refs/heads/main ]; then
         echo "pre-push: refused: do not push to main; push a branch and open a pull request" >&2
         exit 1
     fi
-    [ "$local_sha" = "$zero" ] || verify=1
+    [ "$local_sha" = "$zero" ] || pushed="$pushed $local_sha"
 done
-[ "$verify" = 1 ] || exit 0
-echo "pre-push: running make verify (slow; several minutes or more)" >&2
+[ -n "$pushed" ] || exit 0
 # Git exports repository variables to hooks; the gate must not inherit them.
 unset $(git rev-parse --local-env-vars)
+head=$(git rev-parse --verify HEAD) || exit 1
+for sha in $pushed; do
+    # An annotated tag is verified as the commit it points to.
+    if [ "$(git rev-parse --verify --quiet "$sha^{commit}")" != "$head" ]; then
+        echo "pre-push: refused: $sha is not the checked-out commit; check it out, then push it alone" >&2
+        exit 1
+    fi
+done
+changes=$(git status --porcelain --untracked-files=normal) || exit 1
+if [ -n "$changes" ]; then
+    echo "pre-push: refused: the working tree has uncommitted or untracked files; commit or remove them" >&2
+    exit 1
+fi
+echo "pre-push: running make verify (slow; several minutes or more)" >&2
 exec make verify

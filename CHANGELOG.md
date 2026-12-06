@@ -16,7 +16,7 @@ All notable changes to ZEO Creator are documented here. The format follows
 ## Unreleased
 
 ### Added
-- `make setup` enables a committed pre-push hook (`.githooks/pre-push`) that refuses a push to `main` and runs `make verify` before any other push that creates or updates a branch. Deleting another branch is not gated. Setup never replaces hooks already in use and never configures an enclosing repository.
+- `make setup` enables a committed pre-push hook (`.githooks/pre-push`) that refuses a push to `main` and runs `make verify` before any other push that creates or updates a ref, and only when every pushed ref is the checked-out commit and the working tree has no uncommitted or untracked files. Deleting another branch is not gated. Setup never replaces hooks already in use and never configures an enclosing repository.
 - `zeo-creator check-length-budgets`: a generic word-budget check as a command. The caller supplies every budget; it names each breach and never trims. JSON on stdout; exit 0 within budget, 20 when a budget is broken, 2 for invalid input. Also available as `zeo_creator.services.length_budgets.check_length_budgets`. Output schema `zeocreator.length-budgets/v1`. It is not a capability, so the capability list and the runtime-provider inventory are unchanged. `lint-thread` now shares its input reader; its output is unchanged.
 - An illustrative newsletter rubric (`example.newsletter`: five generic scored criteria, an 80-of-100 bar, no criterion under 60%) with example budgets for intro, item and outro sections. It is example data, not a scorer and not production policy.
 

@@ -45,17 +45,18 @@ workflow and the `Release path` pull-request workflow both call it, so a release
 shows on a pull request, with no upload, before a tag is cut.
 
 Publishing requires a trusted publisher for project `zeocreator` with owner
-`zeroemployeeorg`, repository `zeocreator`, workflow filename `publish.yml` and
+`ducktyper-ai`, repository `dt-creator`, workflow filename `publish.yml` and
 environment `pypi` (TestPyPI: environment `testpypi`). Each publishing job runs in
 that GitHub environment, so an upload waits for the environment's required
 approval. No PyPI API token is stored. See
 [PyPI trusted publishing](https://docs.pypi.org/trusted-publishers/using-a-publisher/).
 
 The repository moved from `profrodai/zeocreator` to `zeroemployeeorg/zeocreator`
-after 0.5.4 was published. The publisher recorded for 0.5.3 and 0.5.4 named owner
-`profrodai`. Whether PyPI and TestPyPI now match the required configuration has
-not been verified since the move. Treat it as a possible release blocker until an
-account administrator confirms it; do not publish to find out.
+after 0.5.4 was published, and later to `ducktyper-ai/dt-creator` (the same
+repository; the earlier addresses redirect). The publisher recorded for 0.5.3 and
+0.5.4 named owner `profrodai`. Whether PyPI and TestPyPI now match the required
+configuration has not been verified since the moves. Treat it as a possible release
+blocker until an account administrator confirms it; do not publish to find out.
 
 For each authorized release:
 

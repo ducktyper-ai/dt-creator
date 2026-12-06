@@ -22,6 +22,7 @@ All notable changes to ZEO Creator are documented here. The format follows
 
 ### Fixed
 - Release notes and the release-readiness text now describe 0.6.1 correctly, including that 0.6.0 was never published, with the true test counts.
+- The release-readiness text names the current repository and the trusted-publisher owner and repository (`ducktyper-ai`, `dt-creator`) that the publish workflow already requires, and records both repository moves.
 
 ## 0.6.1 — 2026-10-27
 

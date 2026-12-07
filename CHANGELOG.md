@@ -22,7 +22,7 @@ All notable changes to ZEO Creator are documented here. The format follows
 
 ### Fixed
 - Release notes and the release-readiness text now describe 0.6.1 correctly, including that 0.6.0 was never published, with the true test counts.
-- The release-readiness text names the current repository and the trusted-publisher owner and repository (`ducktyper-ai`, `dt-creator`) that the publish workflow already requires, and records both repository moves.
+- The release-readiness text names the current repository and the trusted-publisher owner and repository (`ducktyper-ai`, `dt-creator`) that the publish workflow already requires, records both repository moves, and notes that PyPI's attestation for 0.6.1 already shows the current publisher binding (TestPyPI remains unverified).
 
 ## 0.6.1 — 2026-10-27
 

@@ -54,9 +54,11 @@ approval. No PyPI API token is stored. See
 The repository moved from `profrodai/zeocreator` to `zeroemployeeorg/zeocreator`
 after 0.5.4 was published, and later to `ducktyper-ai/dt-creator` (the same
 repository; the earlier addresses redirect). The publisher recorded for 0.5.3 and
-0.5.4 named owner `profrodai`. Whether PyPI and TestPyPI now match the required
-configuration has not been verified since the moves. Treat it as a possible release
-blocker until an account administrator confirms it; do not publish to find out.
+0.5.4 named owner `profrodai`. PyPI's attestation for 0.6.1 names publisher
+`ducktyper-ai/dt-creator`, workflow `publish.yml` and environment `pypi`, so the PyPI
+binding matched at that release. The TestPyPI binding has not been verified since the
+moves. Treat it as a possible blocker for the TestPyPI step until an account
+administrator confirms it; do not publish to find out.
 
 For each authorized release:
 

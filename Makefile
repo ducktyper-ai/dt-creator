@@ -7,6 +7,17 @@ NODE ?= node
 ZEO_CREATOR := $(UV) run zeo-creator
 ARGS ?=
 VERSION ?=
+# ZEO_ROOT layout: when ZEO_ROOT is set, builds, temporary files and tool caches live under it
+# (work, tmp, cache) and nothing is written to /tmp or a home dot-folder. DIST_DIR, SITE_DIR,
+# TMPDIR, UV_CACHE_DIR and npm_config_cache set by the caller still win.
+ifneq ($(strip $(ZEO_ROOT)),)
+DIST_DIR ?= $(ZEO_ROOT)/work/dt-creator/dist
+SITE_DIR ?= $(ZEO_ROOT)/work/dt-creator/site
+export TMPDIR ?= $(ZEO_ROOT)/tmp
+export UV_CACHE_DIR ?= $(ZEO_ROOT)/cache/uv
+export npm_config_cache ?= $(ZEO_ROOT)/cache/npm
+$(shell mkdir -p "$(ZEO_ROOT)/tmp" "$(ZEO_ROOT)/cache/uv" "$(ZEO_ROOT)/cache/npm" "$(ZEO_ROOT)/work/dt-creator")
+endif
 # Build output. Point these outside the checkout (for example on a scratch volume)
 # to keep the working tree free of builds; the defaults keep them in place.
 DIST_DIR ?= dist
@@ -28,7 +39,7 @@ help: ## Show this first-time guide (make help-all lists every target)
 	@echo "  make docs           Build the documentation site"
 	@echo ""
 	@echo "Useful next: make test | make lint | make typecheck | make build | make examples | make reference"
-	@echo "Where things go: DIST_DIR (default dist) holds builds and SITE_DIR (default site) the docs; make clean removes both."
+	@echo "Where things go: DIST_DIR (default dist) holds builds and SITE_DIR (default site) the docs; make clean removes both. With ZEO_ROOT set they, TMPDIR and the tool caches go under it."
 	@echo "Releases: make release-candidate and make release explain the route; releases are not cut from this repository. Run the gate on the Linux build host."
 	@echo "Git hooks: make hooks (make setup runs it): a push of the checked-out commit from a clean tree runs make verify; others, and pushes to main, are refused"
 	@echo "Every target: make help-all"
@@ -87,7 +98,7 @@ doctor: ## Check every prerequisite and report pass or fix lines; changes nothin
 	echo "Package checks (zeo-creator doctor)"; \
 	if [ -d .venv ]; then PYTHONDONTWRITEBYTECODE=1 .venv/bin/zeo-creator doctor --json || fail=1; \
 	else echo "  skipped: needs .venv"; fi; \
-	echo "Environment variables: none required. DIST_DIR and SITE_DIR are optional build-output paths."; \
+	echo "Environment variables: none required. ZEO_ROOT, DIST_DIR and SITE_DIR are optional paths."; \
 	if [ $$fail -eq 0 ]; then echo "doctor: all prerequisites ok"; else echo "doctor: fix the lines above, then rerun"; exit 1; fi
 
 capabilities: ## List the public capability catalog

@@ -8,7 +8,8 @@ from pathlib import Path
 
 def _variables(env: dict[str, str], *args: str) -> dict[str, str]:
     names = ("DIST_DIR", "SITE_DIR", "TMPDIR", "UV_CACHE_DIR", "npm_config_cache")
-    base = {k: v for k, v in os.environ.items() if k != "ZEO_ROOT" and k not in names}
+    inherited = {"ZEO_ROOT", "MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MAKEOVERRIDES", *names}
+    base = {k: v for k, v in os.environ.items() if k not in inherited}
     done = subprocess.run(
         ["make", "-pn", "--no-print-directory", *args, "help"],
         env={**base, **env},
